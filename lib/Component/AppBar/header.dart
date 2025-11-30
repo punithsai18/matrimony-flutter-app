@@ -52,16 +52,19 @@ class Header extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
 
-            Spacer(flex: 2,),
+            Spacer(
+              flex: 2,
+            ),
             IconButton(
               onPressed: () {
                 // Add functionality for notification here
-                Get.to(() => NotificationScreen()); // Example if you pass a callback
+                Get.to(() =>
+                    NotificationScreen()); // Example if you pass a callback
               },
               icon: Icon(Icons.notifications),
-              color: Color.fromARGB(255, 134, 133, 133), 
+              color: Color.fromARGB(255, 134, 133, 133),
             ),
-            
+
             // Logout Button
             IconButton(
               onPressed: () async {
@@ -89,7 +92,6 @@ class Header extends StatelessWidget implements PreferredSizeWidget {
               color: Color.fromARGB(255, 134, 133, 133),
               tooltip: 'Logout',
             ),
-
           ],
         ),
       ),

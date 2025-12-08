@@ -20,179 +20,383 @@ class InfoFormOne extends StatelessWidget {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Container(
-          padding: EdgeInsets.all(16),
-          width: screenWidth * 0.9, // 90% of screen width
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10.0),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Card
+          _buildHeaderCard(context, isDark),
+          const SizedBox(height: 20),
+          
+          // Form Card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Section Title
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE91E63).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.person, color: Color(0xFFE91E63), size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      "Personal Information",
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                
+                // Name Field
+                _buildInputField("Full Name", "Enter your full name", 
+                    controller.nameController, Icons.person_outline, isDark),
+                
+                // Date and Photo Row
+                _buildDateAndPhotoUpload(isDark),
+                const SizedBox(height: 16),
+                
+                // Caste Field
+                _buildInputField("Caste", "Enter your caste", 
+                    controller.castController, Icons.group_outlined, isDark),
+                
+                // Subcaste Field
+                _buildInputField("Subcaste", "Enter your subcaste", 
+                    controller.subCastController, Icons.groups_outlined, isDark),
+                
+                // Profile For Dropdown
+                _buildDropDown(isDark),
+                
+                const SizedBox(height: 24),
+                
+                // Submit Button
+                _buildSubmitButton(isDark),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeaderSection(screenWidth),
-              const SizedBox(height: 20),
-              _buildInputField("Name:", "Enter Full Name", controller.nameController),
-              _buildDateAndPhotoUpload(),
-              _buildInputField("Caste:", "Enter Cast", controller.castController),
-              _buildInputField("Subcaste:", "Enter Subcast", controller.subCastController),
-              _dropDown(),
-              const SizedBox(height: 20),
-              _buildSubmitButton(),
-              // const SizedBox(height: 20),
-              // SubmitButton(title: "Save & Next", onTap: (){}),
-            ],
-          ),
-        ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }
 
-
-  /// Header Section (Image + Text)
-  Widget _buildHeaderSection(double screenWidth) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        /// Left Section (Text + Image)
-        Expanded(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Text(
-              //   "Now",
-              //   style: GoogleFonts.playfairDisplay(
-              //       color: textColor, fontSize: 18),
-              // ),
-              Text(
-                "Find your life partner",
-                style: GoogleFonts.lobster(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFFF57C00)),
-              ),
-              Text(
-                "Easy and fast.",
-                style: GoogleFonts.lobster(fontSize: 13, fontWeight: FontWeight.bold, color: Color.fromARGB(255, 98, 94, 91)),
-              ),
-              const SizedBox(height: 10),
-
-              /// Responsive Image
-              // Image.asset(
-              //   loginCouplePNG,
-              //   width: screenWidth * 0.4, // 40% of screen width
-              //   fit: BoxFit.cover,
-              // ),
-            ],
-          ),
+  Widget _buildHeaderCard(BuildContext context, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE91E63), Color(0xFFFF6B6B)],
         ),
-      ],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFE91E63).withOpacity(0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Find Your",
+                  style: GoogleFonts.lato(
+                    fontSize: 14,
+                    color: Colors.white70,
+                  ),
+                ),
+                Text(
+                  "Life Partner",
+                  style: GoogleFonts.poppins(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Complete your profile to get better matches",
+                  style: GoogleFonts.lato(
+                    fontSize: 13,
+                    color: Colors.white.withOpacity(0.9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.favorite,
+              size: 40,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  /// Input Field Builder
-  Widget _buildInputField(String label, String hint, TextEditingController controller) {
+  Widget _buildInputField(String label, String hint, TextEditingController textController, IconData icon, bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: GoogleFonts.poppins(
-            fontSize: 16,
-            color: const Color.fromARGB(255, 0, 0, 0),
+            fontSize: 14,
+            color: isDark ? Colors.grey[400] : Colors.grey[700],
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 5),
-        InputField(labelText: hint, controller: controller, keyboardType: TextInputType.text),
-        const SizedBox(height: 15),
-      ],
-    );
-  }
-
-  Widget _dropDown() {
-  List<String> options = ["Self", "Brother", "Sister", "Friend", "Relative"];
-
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text("Profile For", style: _labelStyle()), // Apply label style
-      const SizedBox(height: 5),
-      Obx(() => Container(
-            height: 50, // Ensure height matches other input fields
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey), // Border like other input fields
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF2D2D2D) : Colors.grey[50],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
             ),
-            child: DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 10), // Padding similar to input fields
-                border: InputBorder.none, // Remove default border
+          ),
+          child: TextField(
+            controller: textController,
+            style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: GoogleFonts.lato(
+                color: isDark ? Colors.grey[500] : Colors.grey[500],
+                fontSize: 14,
               ),
-              hint: Text("Select an option", style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey)), // Default text
-              value: controller.selectedProfileFor.value.isEmpty
-                  ? null
-                  : controller.selectedProfileFor.value,
-              items: options.map((String option) {
-                return DropdownMenuItem<String>(
-                  value: option,
-                  child: Text(option, style: GoogleFonts.poppins(fontSize: 16)),
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  controller.updateProfileFor(newValue);
-                }
-              },
-              dropdownColor: Colors.white, // Keep dropdown background consistent
-              icon: Icon(Icons.arrow_drop_down, color: Colors.black), // Dropdown icon styling
+              prefixIcon: Icon(
+                icon,
+                color: const Color(0xFFE91E63),
+                size: 20,
+              ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
-          )),
-      const SizedBox(height: 15),
-    ],
-  );
-}
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
 
+  Widget _buildDropDown(bool isDark) {
+    List<String> options = ["Self", "Brother", "Sister", "Friend", "Relative"];
 
-
-
-
-  /// Date Picker & Photo Upload Section
-  Widget _buildDateAndPhotoUpload() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// Birthdate Picker
+        Text(
+          "Profile For",
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            color: isDark ? Colors.grey[400] : Colors.grey[700],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Obx(() => Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF2D2D2D) : Colors.grey[50],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+            ),
+          ),
+          child: DropdownButtonFormField<String>(
+            decoration: InputDecoration(
+              prefixIcon: const Icon(
+                Icons.family_restroom,
+                color: Color(0xFFE91E63),
+                size: 20,
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              border: InputBorder.none,
+            ),
+            dropdownColor: isDark ? const Color(0xFF2D2D2D) : Colors.white,
+            hint: Text(
+              "Select who this profile is for",
+              style: GoogleFonts.lato(
+                fontSize: 14,
+                color: isDark ? Colors.grey[500] : Colors.grey[500],
+              ),
+            ),
+            value: controller.selectedProfileFor.value.isEmpty
+                ? null
+                : controller.selectedProfileFor.value,
+            items: options.map((String option) {
+              return DropdownMenuItem<String>(
+                value: option,
+                child: Text(
+                  option,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+              );
+            }).toList(),
+            onChanged: (String? newValue) {
+              if (newValue != null) {
+                controller.updateProfileFor(newValue);
+              }
+            },
+            icon: Icon(
+              Icons.keyboard_arrow_down,
+              color: isDark ? Colors.grey[400] : Colors.grey[600],
+            ),
+          ),
+        )),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _buildDateAndPhotoUpload(bool isDark) {
+    return Row(
+      children: [
+        // Birthdate Picker
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Birthdate:", style: _labelStyle()),
-              const SizedBox(height: 5),
-              Obx(() => HollowButton(
-                title: controller.formattedDate.value,
+              Text(
+                "Birthdate",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: isDark ? Colors.grey[400] : Colors.grey[700],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Obx(() => GestureDetector(
                 onTap: () => controller.pickDate(Get.context!),
-                height: 45,
-                width: double.infinity,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF2D2D2D) : Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today,
+                        color: Color(0xFFE91E63),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          controller.formattedDate.value,
+                          style: GoogleFonts.lato(
+                            fontSize: 13,
+                            color: controller.formattedDate.value == NewRegistrationController.kDefaultDateText
+                                ? (isDark ? Colors.grey[500] : Colors.grey[500])
+                                : (isDark ? Colors.white : Colors.black87),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               )),
             ],
           ),
         ),
-        const SizedBox(width: 15),
-
-        /// Photo Upload Button
+        const SizedBox(width: 12),
+        
+        // Photo Upload Button
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Upload photo:", style: _labelStyle()),
-              const SizedBox(height: 5),
-              Obx(() => HollowButton(
-                title: controller.selectedFileName.value,
+              Text(
+                "Profile Photo",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: isDark ? Colors.grey[400] : Colors.grey[700],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Obx(() => GestureDetector(
                 onTap: () => controller.pickFile(FileType.image),
-                height: 45,
-                width: double.infinity,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF2D2D2D) : Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.camera_alt,
+                        color: Color(0xFFE91E63),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          controller.selectedFileName.value == NewRegistrationController.kDefaultPhotoText 
+                              ? NewRegistrationController.kDefaultPhotoText
+                              : controller.selectedFileName.value.length > 12
+                                  ? '${controller.selectedFileName.value.substring(0, 12)}...'
+                                  : controller.selectedFileName.value,
+                          style: GoogleFonts.lato(
+                            fontSize: 13,
+                            color: controller.selectedFileName.value == NewRegistrationController.kDefaultPhotoText
+                                ? (isDark ? Colors.grey[500] : Colors.grey[500])
+                                : (isDark ? Colors.white : Colors.black87),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               )),
             ],
           ),
@@ -201,26 +405,39 @@ class InfoFormOne extends StatelessWidget {
     );
   }
 
-  Widget _buildSubmitButton() {
-  return SizedBox(
-    width: double.infinity,
-    child: SubmitButton(
-      title: "Save & Next",
-      
-      onTap: () {
-        Get.to(() => InfoFormTwo(
-          onBack: () {
-            Get.back();
-          },
+  Widget _buildSubmitButton(bool isDark) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton(
+        onPressed: onNext,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFE91E63),
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shadowColor: const Color(0xFFE91E63).withOpacity(0.4),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
-        
-        ); // Navigate to InfoFormTwo screen
-      },
-    ),
-  );
-}
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              "Continue",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
 
-  /// Label Text Style
   TextStyle _labelStyle() {
     return GoogleFonts.poppins(
       fontSize: 16,

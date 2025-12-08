@@ -8,6 +8,7 @@ import 'package:bright_weddings/Controller/new_registration_controller.dart';
 // import 'View/Profile/ProfileDetails/profile_details.dart';
 import 'View/Dashboard/dashboard_mob.dart';
 import 'View/Dashboard/dashboard_demo.dart';
+import 'View/Profile/ProfileSetup/profile_setup_page.dart';
 import 'Helper/size_config.dart';
 import 'View/Login/home.dart';
 import 'View/Discover/discover_page.dart';
@@ -23,11 +24,13 @@ import 'Controller/auth_controller.dart';
 import 'Controller/edit_profile_controller.dart';
 import 'Controller/profile_controller.dart';
 import 'Controller/animation_controller.dart' as custom;
-
+import 'Controller/firebase_auth_controller.dart';
+import 'Controller/firestore_data_controller.dart';
+import 'theme/theme_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Try Firebase initialization with comprehensive error handling
   bool firebaseInitialized = false;
   try {
@@ -35,7 +38,7 @@ void main() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      
+
       // Test Firebase Auth specifically to catch minification issues
       try {
         FirebaseAuth.instance.authStateChanges().listen((user) {
@@ -53,25 +56,29 @@ void main() async {
     // Continue without Firebase - use fallback auth
     firebaseInitialized = false;
   }
-  
+
   // Initialize GetX controllers with error handling
   try {
     Get.put(ScreenController());
+    Get.put(FirebaseAuthController());
+    Get.put(FirestoreDataController());
     Get.put(NewRegistrationController());
     Get.put(AuthController());
     Get.put(EditProfileController());
     Get.put(ProfileController());
     Get.put(custom.AnimationController());
+    Get.put(ThemeController());
     print("Controllers initialized successfully");
   } catch (e) {
     print("Controller initialization error: $e");
   }
-  
+
   runApp(MyApp(firebaseEnabled: firebaseInitialized));
 }
+
 class MyApp extends StatelessWidget {
   final bool firebaseEnabled;
-  
+
   const MyApp({super.key, this.firebaseEnabled = false});
 
   @override
@@ -80,23 +87,25 @@ class MyApp extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         return OrientationBuilder(
           builder: (BuildContext context2, Orientation orientation) {
-            SizeConfig.init(constraints, orientation);  
-            return GetMaterialApp(
-              title: "Bright Weddings",
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(seedColor: Color(0xFFE6CB8A)),
-                primaryColor: Color(0xFFE8C468),
+            SizeConfig.init(constraints, orientation);
+            return GetBuilder<ThemeController>(
+              builder: (themeController) => GetMaterialApp(
+                title: "Bright Weddings",
+                theme: ThemeController.lightTheme,
+                darkTheme: ThemeController.darkTheme,
+                themeMode: themeController.themeMode,
+                routes: {
+                  '/': (context) => LoginHome(),
+                  '/login': (context) => LoginOriginalFirebase(),
+                  '/home': (context) => DashboardMob(),
+                  '/profile-setup': (context) => ProfileSetupPage(),
+                  '/discover': (context) => DiscoverPage(),
+                  '/responsive-login': (context) => ResponsiveLogin(),
+                  '/LoginMobile': (context) => LoginMobile(),
+                },
+                debugShowCheckedModeBanner: false,
+                builder: EasyLoading.init(),
               ),
-              routes: {
-                '/': (context) => LoginHome(),
-                '/login': (context) => LoginOriginalFirebase(),
-                '/home': (context) => DashboardMob(),
-                '/discover': (context) => DiscoverPage(),
-                '/responsive-login': (context) => ResponsiveLogin(),
-                '/LoginMobile': (context) => LoginMobile(),
-              },
-              debugShowCheckedModeBanner: false,
-              builder: EasyLoading.init(),
             );
           },
         );
@@ -104,4 +113,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

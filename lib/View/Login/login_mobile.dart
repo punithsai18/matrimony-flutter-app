@@ -16,6 +16,10 @@ class _LoginMobileState extends State<LoginMobile> {
   String verificationId = "";
   bool otpSent = false;
 
+  // Responsive breakpoints
+  static const double _mobileBreakpoint = 600;
+  static const double _tabletBreakpoint = 1000;
+
   // Email Login
   void loginUser() async {
     try {
@@ -99,107 +103,150 @@ class _LoginMobileState extends State<LoginMobile> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= _mobileBreakpoint && screenWidth < _tabletBreakpoint;
+    
+    // Responsive values
+    final horizontalPadding = isTablet ? 60.0 : 16.0;
+    final formMaxWidth = isTablet ? 500.0 : double.infinity;
+    final titleFontSize = isTablet ? 28.0 : 24.0;
+    final fieldSpacing = isTablet ? 25.0 : 20.0;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
           "Login",
-          style: GoogleFonts.pacifico(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+          style: GoogleFonts.pacifico(fontSize: isTablet ? 28 : 24, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         backgroundColor: Color(0xFFF57C00),
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Welcome to Bright Weddings!",
-              style: GoogleFonts.lobster(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFFF57C00)),
-            ),
-            SizedBox(height: 20),
-
-            // Email Field
-            TextField(
-              controller: emailController,
-              decoration: InputDecoration(
-                labelText: "Email",
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
-                prefixIcon: Icon(Icons.email, color: Color(0xFFF57C00)),
-              ),
-            ),
-            SizedBox(height: 20),
-
-            // Password Field
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: "Password",
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
-                prefixIcon: Icon(Icons.lock, color: Color(0xFFF57C00)),
-              ),
-            ),
-            SizedBox(height: 20),
-
-            // Email Login Button
-            ElevatedButton(
-              onPressed: loginUser,
-              child: Text("Login with Email"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFFFFA726),
-              ),
-            ),
-
-            SizedBox(height: 30),
-
-            // Phone Number Field
-            TextField(
-              controller: phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: "Phone Number",
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
-                prefixIcon: Icon(Icons.phone, color: Color(0xFFF57C00)),
-              ),
-            ),
-            SizedBox(height: 20),
-
-            // OTP Input Field (Visible only after OTP is sent)
-            if (otpSent)
-              Column(
-                children: [
-                  TextField(
-                    controller: otpController,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: "Enter OTP",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
-                      prefixIcon: Icon(Icons.lock_open, color: Color(0xFFF57C00)),
-                    ),
-                  ),
-                  SizedBox(height: 20),
-
-                  // Verify OTP Button
-                  ElevatedButton(
-                    onPressed: verifyOTP,
-                    child: Text("Verify OTP"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                    ),
-                  ),
-                ],
-              ),
-
-            // Send OTP Button 
-            if (!otpSent)
-              ElevatedButton(
-                onPressed: sendOTP,
-                child: Text("Send OTP"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFFFFA726),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 16.0),
+          child: Container(
+            constraints: BoxConstraints(maxWidth: formMaxWidth),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  "Welcome to Bright Weddings!",
+                  style: GoogleFonts.lobster(fontSize: titleFontSize, fontWeight: FontWeight.bold, color: Color(0xFFF57C00)),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-          ],
+                SizedBox(height: fieldSpacing),
+
+                // Email Field
+                TextField(
+                  controller: emailController,
+                  decoration: InputDecoration(
+                    labelText: "Email",
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
+                    prefixIcon: Icon(Icons.email, color: Color(0xFFF57C00)),
+                    contentPadding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 16, horizontal: 20),
+                  ),
+                ),
+                SizedBox(height: fieldSpacing),
+
+                // Password Field
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: "Password",
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
+                    prefixIcon: Icon(Icons.lock, color: Color(0xFFF57C00)),
+                    contentPadding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 16, horizontal: 20),
+                  ),
+                ),
+                SizedBox(height: fieldSpacing),
+
+                // Email Login Button
+                SizedBox(
+                  width: isTablet ? 200 : null,
+                  height: isTablet ? 50 : null,
+                  child: ElevatedButton(
+                    onPressed: loginUser,
+                    child: Text(
+                      "Login with Email",
+                      style: TextStyle(fontSize: isTablet ? 16 : 14),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFFFFA726),
+                      padding: EdgeInsets.symmetric(vertical: isTablet ? 14 : 12, horizontal: isTablet ? 24 : 16),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: fieldSpacing + 10),
+
+                // Phone Number Field
+                TextField(
+                  controller: phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: "Phone Number",
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
+                    prefixIcon: Icon(Icons.phone, color: Color(0xFFF57C00)),
+                    contentPadding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 16, horizontal: 20),
+                  ),
+                ),
+                SizedBox(height: fieldSpacing),
+
+                // OTP Input Field (Visible only after OTP is sent)
+                if (otpSent)
+                  Column(
+                    children: [
+                      TextField(
+                        controller: otpController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "Enter OTP",
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(30.0)),
+                          prefixIcon: Icon(Icons.lock_open, color: Color(0xFFF57C00)),
+                          contentPadding: EdgeInsets.symmetric(vertical: isTablet ? 18 : 16, horizontal: 20),
+                        ),
+                      ),
+                      SizedBox(height: fieldSpacing),
+
+                      // Verify OTP Button
+                      SizedBox(
+                        width: isTablet ? 200 : null,
+                        height: isTablet ? 50 : null,
+                        child: ElevatedButton(
+                          onPressed: verifyOTP,
+                          child: Text(
+                            "Verify OTP",
+                            style: TextStyle(fontSize: isTablet ? 16 : 14),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            padding: EdgeInsets.symmetric(vertical: isTablet ? 14 : 12, horizontal: isTablet ? 24 : 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                // Send OTP Button 
+                if (!otpSent)
+                  SizedBox(
+                    width: isTablet ? 200 : null,
+                    height: isTablet ? 50 : null,
+                    child: ElevatedButton(
+                      onPressed: sendOTP,
+                      child: Text(
+                        "Send OTP",
+                        style: TextStyle(fontSize: isTablet ? 16 : 14),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFFFFA726),
+                        padding: EdgeInsets.symmetric(vertical: isTablet ? 14 : 12, horizontal: isTablet ? 24 : 16),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

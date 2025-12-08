@@ -426,6 +426,193 @@ class EditProfileForm extends StatelessWidget {
                       ))
                 ],
               ),
+              SizedBox(
+                height: 3.0.h,
+              ),
+              Divider(
+                height: 1.0.h,
+                color: Colors.grey,
+              ),
+              SizedBox(
+                height: 3.0.h,
+              ),
+              // Bio Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'About Me / Bio:',
+                    style: GoogleFonts.poppins(
+                        fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                  ),
+                  SizedBox(
+                    height: 1.0.h,
+                  ),
+                  TextFormField(
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: 'Bio',
+                      hintText: 'Write something about yourself...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 15.0),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 2.0.h,
+              ),
+              // Interests Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Interests:',
+                    style: GoogleFonts.poppins(
+                        fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                  ),
+                  SizedBox(
+                    height: 1.0.h,
+                  ),
+                  TextFormField(
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'Interests',
+                      hintText: 'Enter your interests (e.g., Travel, Music, Reading...)',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 15.0),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 2.0.h,
+              ),
+              // Hobbies Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Hobbies:',
+                    style: GoogleFonts.poppins(
+                        fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                  ),
+                  SizedBox(
+                    height: 1.0.h,
+                  ),
+                  TextFormField(
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'Hobbies',
+                      hintText: 'Enter your hobbies (e.g., Photography, Cooking...)',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 15.0),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 2.0.h,
+              ),
+              Row(
+                children: [
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Religion:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Religion',
+                            placeholder: 'Enter your religion',
+                          ),
+                        ],
+                      )),
+                  SizedBox(
+                    width: 3.0.w,
+                  ),
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Caste:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Caste',
+                            placeholder: 'Enter your caste',
+                          ),
+                        ],
+                      ))
+                ],
+              ),
+              SizedBox(
+                height: 2.0.h,
+              ),
+              Row(
+                children: [
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Mother Tongue:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Mother Tongue',
+                            placeholder: 'Enter your mother tongue',
+                          ),
+                        ],
+                      )),
+                  SizedBox(
+                    width: 3.0.w,
+                  ),
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Marital Status:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Marital Status',
+                            placeholder: 'Enter marital status',
+                          ),
+                        ],
+                      ))
+                ],
+              ),
               SizedBox(height: 4.0.h),
               Row(
                 children: [

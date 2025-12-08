@@ -1,14 +1,39 @@
-import 'package:bright_weddings/Helper/size_config.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:popover/popover.dart';
 import 'package:intl/intl.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:io';
+import 'package:bright_weddings/Controller/firestore_data_controller.dart';
+import 'package:bright_weddings/Controller/firebase_auth_controller.dart';
 
 class NewRegistrationController extends GetxController {
+  // Constants for default values
+  static const String kDefaultPhotoText = "Upload Photo";
+  static const String kDefaultDateText = "Select Date";
+  static const String kDefaultBloodGroup = "A+ve";
+  
+  // Firestore controller for backend integration
+  late FirestoreDataController _firestoreController;
+  
+  @override
+  void onInit() {
+    super.onInit();
+    _initFirestoreController();
+  }
+  
+  void _initFirestoreController() {
+    if (Get.isRegistered<FirestoreDataController>()) {
+      _firestoreController = Get.find<FirestoreDataController>();
+    } else {
+      _firestoreController = Get.put(FirestoreDataController());
+    }
+  }
+  
+  // Loading state for save operations
+  var isSaving = false.obs;
+  var saveError = ''.obs;
   final TextEditingController nameController = TextEditingController();
   final TextEditingController castController = TextEditingController();
   final TextEditingController subCastController = TextEditingController();
@@ -21,11 +46,11 @@ class NewRegistrationController extends GetxController {
   final TextEditingController demandController = TextEditingController();
 
   var currentFormIndex = 0.obs;
-  var selectedBloodGroup = "A+ve".obs;
+  var selectedBloodGroup = kDefaultBloodGroup.obs;
   var selectedFile = Rxn<PlatformFile>();
-  var selectedFileName = "Upload Photo".obs;
+  var selectedFileName = kDefaultPhotoText.obs;
   var selectedDate = Rxn<DateTime>();
-  var formattedDate = 'Select Date'.obs;
+  var formattedDate = kDefaultDateText.obs;
   var selectedFileUnicode = ''.obs;
   var selectedProfileFor = "".obs;
 
@@ -45,23 +70,26 @@ class NewRegistrationController extends GetxController {
   }
 
   void showPopUp(BuildContext context) {
-    showPopover(
-      direction: PopoverDirection.right,
-      height: 17.0.h,
-      width: 20.0.w,
+    // Log that the popup was requested (helps debugging when taps don't register)
+    print('NewRegistrationController.showPopUp called');
+
+    // Use a modal bottom sheet which is reliably visible across layouts
+    showModalBottomSheet<void>(
       context: context,
-      bodyBuilder: (context) {
-        return ListView.builder(
-          itemCount: bloodGroups.length,
-          itemBuilder: (context, index) {
-            return ListTile(
-              onTap: () {
-                selectedBloodGroup.value = bloodGroups[index];
-                Navigator.pop(context);
-              },
-              title: Text(bloodGroups[index]),
-            );
-          },
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: bloodGroups
+                .map((bg) => ListTile(
+                      title: Text(bg),
+                      onTap: () {
+                        selectedBloodGroup.value = bg;
+                        Navigator.of(ctx).pop();
+                      },
+                    ))
+                .toList(),
+          ),
         );
       },
     );
@@ -115,11 +143,115 @@ class NewRegistrationController extends GetxController {
     print('Selected date: ${formattedDate.value}');
   }
 
+  /// **Reset form state for new registration**
+  void resetForm() {
+    currentFormIndex.value = 0;
+    nameController.clear();
+    castController.clear();
+    subCastController.clear();
+    devakController.clear();
+    rasController.clear();
+    ganController.clear();
+    addressController.clear();
+    phoneController.clear();
+    educationController.clear();
+    demandController.clear();
+    selectedBloodGroup.value = kDefaultBloodGroup;
+    selectedFile.value = null;
+    selectedFileName.value = kDefaultPhotoText;
+    selectedDate.value = null;
+    formattedDate.value = kDefaultDateText;
+    selectedFileUnicode.value = '';
+    selectedProfileFor.value = "";
+    isSaving.value = false;
+    saveError.value = '';
+  }
+  
+  /// **Get profile data as a Map for saving**
+  Map<String, dynamic> getProfileData() {
+    return {
+      'name': nameController.text,
+      'caste': castController.text,
+      'subcaste': subCastController.text,
+      'devak': devakController.text,
+      'ras': rasController.text,
+      'gan': ganController.text,
+      'address': addressController.text,
+      'phone': phoneController.text,
+      'education': educationController.text,
+      'demands': demandController.text,
+      'bloodGroup': selectedBloodGroup.value,
+      'birthdate': formattedDate.value != kDefaultDateText ? formattedDate.value : '',
+      'profileFor': selectedProfileFor.value,
+      'photoBase64': selectedFileUnicode.value,
+      'photoFileName': selectedFileName.value != kDefaultPhotoText ? selectedFileName.value : '',
+    };
+  }
+
+  /// **Save profile to Firestore**
+  Future<bool> saveProfileToFirestore() async {
+    try {
+      isSaving.value = true;
+      saveError.value = '';
+      
+      // Get current user ID and token from FirebaseAuthController
+      String? userId;
+      String? authToken;
+      
+      if (Get.isRegistered<FirebaseAuthController>()) {
+        final authController = Get.find<FirebaseAuthController>();
+        userId = authController.userId.value;
+        authToken = authController.userToken.value;
+      }
+      
+      if (userId == null || userId.isEmpty) {
+        saveError.value = 'User not authenticated. Please login again.';
+        Get.snackbar("Error", saveError.value,
+            backgroundColor: Colors.red, colorText: Colors.white);
+        return false;
+      }
+      
+      final profileData = getProfileData();
+      
+      final success = await _firestoreController.saveUserProfile(
+        userId,
+        profileData,
+        authToken,
+      );
+      
+      if (success) {
+        Get.snackbar(
+          "Success",
+          "Profile saved successfully!",
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+        return true;
+      } else {
+        saveError.value = _firestoreController.errorMessage.value;
+        Get.snackbar(
+          "Error",
+          saveError.value.isNotEmpty ? saveError.value : "Failed to save profile",
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return false;
+      }
+    } catch (e) {
+      saveError.value = 'Error saving profile: $e';
+      Get.snackbar("Error", saveError.value,
+          backgroundColor: Colors.red, colorText: Colors.white);
+      print("Exception in saveProfileToFirestore: $e");
+      return false;
+    } finally {
+      isSaving.value = false;
+    }
+  }
+
   /// **Register User Method**
   Future<bool> registerUser() async {
     try {
-      // Simulate API call / database storage with a delay
-      await Future.delayed(Duration(seconds: 2));
+      isSaving.value = true;
 
       // Ensure required fields are not empty
       if (rasController.text.isEmpty ||
@@ -132,13 +264,20 @@ class NewRegistrationController extends GetxController {
         return false; // Registration fails if required fields are empty
       }
 
-      // Here you would send the data to a backend or save it in a database
-      print("User Registered: ${rasController.text}, ${ganController.text}");
-
-      return true; // Return true if registration is successful
+      // Save profile to Firestore
+      final success = await saveProfileToFirestore();
+      
+      if (success) {
+        print("User Registered and profile saved: ${nameController.text}");
+        return true;
+      } else {
+        return false;
+      }
     } catch (e) {
       print("Error: $e");
       return false;
+    } finally {
+      isSaving.value = false;
     }
   }
 }

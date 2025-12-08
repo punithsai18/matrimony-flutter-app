@@ -8,6 +8,7 @@ import 'package:bright_weddings/Controller/new_registration_controller.dart';
 // import 'View/Profile/ProfileDetails/profile_details.dart';
 import 'View/Dashboard/dashboard_mob.dart';
 import 'View/Dashboard/dashboard_demo.dart';
+import 'View/Profile/ProfileSetup/profile_setup_page.dart';
 import 'Helper/size_config.dart';
 import 'View/Login/home.dart';
 import 'View/Discover/discover_page.dart';
@@ -23,6 +24,8 @@ import 'Controller/auth_controller.dart';
 import 'Controller/edit_profile_controller.dart';
 import 'Controller/profile_controller.dart';
 import 'Controller/animation_controller.dart' as custom;
+import 'Controller/firebase_auth_controller.dart';
+import 'Controller/firestore_data_controller.dart';
 import 'theme/theme_controller.dart';
 
 void main() async {
@@ -57,6 +60,8 @@ void main() async {
   // Initialize GetX controllers with error handling
   try {
     Get.put(ScreenController());
+    Get.put(FirebaseAuthController());
+    Get.put(FirestoreDataController());
     Get.put(NewRegistrationController());
     Get.put(AuthController());
     Get.put(EditProfileController());
@@ -93,6 +98,7 @@ class MyApp extends StatelessWidget {
                   '/': (context) => LoginHome(),
                   '/login': (context) => LoginOriginalFirebase(),
                   '/home': (context) => DashboardMob(),
+                  '/profile-setup': (context) => ProfileSetupPage(),
                   '/discover': (context) => DiscoverPage(),
                   '/responsive-login': (context) => ResponsiveLogin(),
                   '/LoginMobile': (context) => LoginMobile(),

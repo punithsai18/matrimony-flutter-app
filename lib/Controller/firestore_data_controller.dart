@@ -275,4 +275,137 @@ class FirestoreDataController extends GetxController {
     
     return stats;
   }
+  
+  // Save user profile data to Firestore
+  Future<bool> saveUserProfile(String userId, Map<String, dynamic> profileData, [String? authToken]) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+      
+      final url = getFirestoreUrl('profiles', userId);
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+      };
+      
+      if (authToken != null && authToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $authToken';
+      }
+      
+      // Add timestamp and userId to profile data
+      final dataWithMeta = Map<String, dynamic>.from(profileData);
+      dataWithMeta['userId'] = userId;
+      dataWithMeta['updatedAt'] = DateTime.now().toIso8601String();
+      dataWithMeta['profileCompleted'] = true;
+      
+      // Convert to Firestore format
+      final firestoreData = <String, dynamic>{};
+      dataWithMeta.forEach((key, value) {
+        if (value is String) {
+          firestoreData[key] = {'stringValue': value};
+        } else if (value is int) {
+          firestoreData[key] = {'integerValue': value.toString()};
+        } else if (value is bool) {
+          firestoreData[key] = {'booleanValue': value};
+        } else if (value is double) {
+          firestoreData[key] = {'doubleValue': value};
+        } else if (value == null) {
+          firestoreData[key] = {'nullValue': null};
+        } else {
+          firestoreData[key] = {'stringValue': value.toString()};
+        }
+      });
+      
+      final requestBody = json.encode({
+        'fields': firestoreData
+      });
+      
+      print("Saving profile for user $userId to: $url");
+      
+      // Use PATCH for update or create (upsert)
+      final response = await http.patch(
+        Uri.parse(url),
+        headers: headers,
+        body: requestBody,
+      );
+      
+      if (response.statusCode == 200) {
+        print("Profile saved successfully for user $userId");
+        return true;
+      } else {
+        final errorData = json.decode(response.body);
+        final errorMsg = errorData['error']?['message'] ?? 'Unknown error';
+        errorMessage.value = 'Failed to save profile: $errorMsg';
+        print("Error saving profile: ${response.body}");
+        return false;
+      }
+    } catch (e) {
+      errorMessage.value = 'Network error while saving profile: $e';
+      print("Exception saving profile: $e");
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+  
+  // Check if user has completed profile setup
+  Future<bool> checkProfileCompleted(String userId, [String? authToken]) async {
+    try {
+      final url = getFirestoreUrl('profiles', userId);
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+      };
+      
+      if (authToken != null && authToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $authToken';
+      }
+      
+      print("Checking profile completion for user $userId");
+      
+      final response = await http.get(Uri.parse(url), headers: headers);
+      
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final profile = convertFirestoreDocument(data);
+        final isCompleted = profile['profileCompleted'] == true;
+        print("Profile completed status for $userId: $isCompleted");
+        return isCompleted;
+      } else if (response.statusCode == 404) {
+        print("No profile found for user $userId");
+        return false;
+      } else {
+        print("Error checking profile: ${response.body}");
+        return false;
+      }
+    } catch (e) {
+      print("Exception checking profile: $e");
+      return false;
+    }
+  }
+  
+  // Fetch user profile by ID
+  Future<Map<String, dynamic>?> fetchUserProfile(String userId, [String? authToken]) async {
+    try {
+      final url = getFirestoreUrl('profiles', userId);
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+      };
+      
+      if (authToken != null && authToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $authToken';
+      }
+      
+      final response = await http.get(Uri.parse(url), headers: headers);
+      
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return convertFirestoreDocument(data);
+      } else {
+        print("Error fetching profile $userId: ${response.body}");
+        return null;
+      }
+    } catch (e) {
+      print("Exception fetching profile $userId: $e");
+      return null;
+    }
+  }
 }

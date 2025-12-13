@@ -105,6 +105,10 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
     _tabController = TabController(length: 3, vsync: this);
   }
 
+  // Responsive breakpoints
+  static const double _tabletBreakpoint = 600;
+  static const double _desktopBreakpoint = 1200;
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -114,39 +118,183 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= _desktopBreakpoint;
+    final isTablet = screenWidth >= _tabletBreakpoint && screenWidth < _desktopBreakpoint;
     
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Custom App Bar
-            _buildAppBar(isDark),
-            
-            // Tab Bar
-            _buildTabBar(isDark),
-            
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildMatchesList(matches, "matched", isDark),
-                  _buildMatchesList(likedProfiles, "liked", isDark),
-                  _buildMatchesList(receivedLikes, "received", isDark),
-                ],
-              ),
-            ),
-          ],
-        ),
+        child: isDesktop
+            ? _buildDesktopLayout(isDark)
+            : isTablet
+                ? _buildTabletLayout(isDark)
+                : _buildMobileLayout(isDark),
       ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
+      bottomNavigationBar: isDesktop ? null : const AppBottomNavBar(currentIndex: 1),
     );
   }
 
-  Widget _buildAppBar(bool isDark) {
+  // Mobile layout
+  Widget _buildMobileLayout(bool isDark) {
+    return Column(
+      children: [
+        // Custom App Bar
+        _buildAppBar(isDark),
+        
+        // Tab Bar
+        _buildTabBar(isDark),
+        
+        // Tab Views
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildMatchesList(matches, "matched", isDark),
+              _buildMatchesList(likedProfiles, "liked", isDark),
+              _buildMatchesList(receivedLikes, "received", isDark),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Tablet layout
+  Widget _buildTabletLayout(bool isDark) {
+    return Column(
+      children: [
+        // Custom App Bar
+        _buildAppBar(isDark, isTablet: true),
+        
+        // Tab Bar
+        _buildTabBar(isDark, isTablet: true),
+        
+        // Tab Views with wider cards
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildMatchesList(matches, "matched", isDark, isTablet: true),
+              _buildMatchesList(likedProfiles, "liked", isDark, isTablet: true),
+              _buildMatchesList(receivedLikes, "received", isDark, isTablet: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Desktop layout
+  Widget _buildDesktopLayout(bool isDark) {
+    return Row(
+      children: [
+        // Left sidebar with quick actions
+        Container(
+          width: 280,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Quick Actions",
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              SizedBox(height: 20),
+              _buildSidebarAction(
+                  Icons.home, "Dashboard", Colors.orange,
+                  () => Get.to(() => DashboardMob()), isDark),
+              _buildSidebarAction(
+                  Icons.explore, "Discover", const Color(0xFFE91E63),
+                  () => Get.to(() => DiscoverPage()), isDark),
+              _buildSidebarAction(Icons.favorite, "Matches", const Color(0xFF4CAF50),
+                  () {}, isDark),
+              _buildSidebarAction(Icons.chat_bubble, "Messages", Colors.blue,
+                  () => Get.to(() => const Chat()), isDark),
+              _buildSidebarAction(Icons.person, "Profile", Colors.purple,
+                  () => Get.to(() => const ProfileDetails()), isDark),
+            ],
+          ),
+        ),
+        // Main content area
+        Expanded(
+          child: Column(
+            children: [
+              // Custom App Bar
+              _buildAppBar(isDark, isDesktop: true),
+              
+              // Tab Bar
+              _buildTabBar(isDark, isDesktop: true),
+              
+              // Tab Views
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildMatchesList(matches, "matched", isDark, isDesktop: true),
+                    _buildMatchesList(likedProfiles, "liked", isDark, isDesktop: true),
+                    _buildMatchesList(receivedLikes, "received", isDark, isDesktop: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSidebarAction(IconData icon, String label, Color color,
+      VoidCallback onTap, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 24),
+              SizedBox(width: 16),
+              Text(
+                label,
+                style: GoogleFonts.lato(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalPadding = isDesktop ? 24.0 : 16.0;
+    final fontSize = isDesktop ? 26.0 : 22.0;
+    
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(horizontalPadding),
       color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       child: Row(
         children: [
@@ -165,7 +313,7 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
               Text(
                 "Matches",
                 style: GoogleFonts.poppins(
-                  fontSize: 22,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.bold,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
@@ -196,9 +344,11 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildTabBar(bool isDark) {
+  Widget _buildTabBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[800] : Colors.grey[200],
         borderRadius: BorderRadius.circular(16),
@@ -251,16 +401,18 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildMatchesList(List<Map<String, dynamic>> profiles, String status, bool isDark) {
+  Widget _buildMatchesList(List<Map<String, dynamic>> profiles, String status, bool isDark, {bool isDesktop = false, bool isTablet = false}) {
     if (profiles.isEmpty) {
       return _buildEmptyState(status, isDark);
     }
 
+    final horizontalPadding = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(horizontalPadding),
       itemCount: profiles.length,
       itemBuilder: (context, index) {
-        return _buildMatchCard(profiles[index], status, isDark);
+        return _buildMatchCard(profiles[index], status, isDark, isDesktop: isDesktop, isTablet: isTablet);
       },
     );
   }
@@ -340,7 +492,10 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildMatchCard(Map<String, dynamic> profile, String status, bool isDark) {
+  Widget _buildMatchCard(Map<String, dynamic> profile, String status, bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final imageSize = isDesktop ? 100.0 : isTablet ? 90.0 : 80.0;
+    final nameFontSize = isDesktop ? 20.0 : isTablet ? 19.0 : 18.0;
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -365,8 +520,8 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
               Stack(
                 children: [
                   Container(
-                    width: 80,
-                    height: 80,
+                    width: imageSize,
+                    height: imageSize,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
@@ -420,9 +575,9 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
                           child: Text(
                             "${profile['name']}, ${profile['age']}",
                             style: GoogleFonts.poppins(
-                              fontSize: 18,
+                              fontSize: nameFontSize,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: isDark ? Colors.white : Colors.black87,
                             ),
                           ),
                         ),
@@ -448,13 +603,13 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                        Icon(Icons.location_on, size: 14, color: isDark ? Colors.grey[400] : Colors.grey),
                         const SizedBox(width: 4),
                         Text(
                           profile['location'],
                           style: GoogleFonts.lato(
                             fontSize: 13,
-                            color: Colors.grey[600],
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -471,7 +626,7 @@ class _MatchesPageState extends State<MatchesPage> with SingleTickerProviderStat
                           profile['lastActive'],
                           style: GoogleFonts.lato(
                             fontSize: 13,
-                            color: profile["isOnline"] ? const Color(0xFF4CAF50) : Colors.grey[600],
+                            color: profile["isOnline"] ? const Color(0xFF4CAF50) : (isDark ? Colors.grey[400] : Colors.grey[600]),
                           ),
                         ),
                       ],

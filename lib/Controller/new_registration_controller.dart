@@ -44,9 +44,24 @@ class NewRegistrationController extends GetxController {
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController educationController = TextEditingController();
   final TextEditingController demandController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
+  final TextEditingController heightController = TextEditingController();
+  final TextEditingController familyTypeController = TextEditingController();
+  final TextEditingController fathersNameController = TextEditingController();
+  final TextEditingController mothersNameController = TextEditingController();
+  final TextEditingController jobTypeController = TextEditingController();
+  final TextEditingController bioController = TextEditingController();
+  final TextEditingController interestsController = TextEditingController();
+  final TextEditingController hobbiesController = TextEditingController();
+  final TextEditingController religionController = TextEditingController();
+  final TextEditingController motherTongueController = TextEditingController();
+  final TextEditingController maritalStatusController = TextEditingController();
 
   var currentFormIndex = 0.obs;
   var selectedBloodGroup = kDefaultBloodGroup.obs;
+  var selectedGender = "Male".obs;
   var selectedFile = Rxn<PlatformFile>();
   var selectedFileName = kDefaultPhotoText.obs;
   var selectedDate = Rxn<DateTime>();
@@ -156,7 +171,22 @@ class NewRegistrationController extends GetxController {
     phoneController.clear();
     educationController.clear();
     demandController.clear();
+    emailController.clear();
+    cityController.clear();
+    ageController.clear();
+    heightController.clear();
+    familyTypeController.clear();
+    fathersNameController.clear();
+    mothersNameController.clear();
+    jobTypeController.clear();
+    bioController.clear();
+    interestsController.clear();
+    hobbiesController.clear();
+    religionController.clear();
+    motherTongueController.clear();
+    maritalStatusController.clear();
     selectedBloodGroup.value = kDefaultBloodGroup;
+    selectedGender.value = "Male";
     selectedFile.value = null;
     selectedFileName.value = kDefaultPhotoText;
     selectedDate.value = null;
@@ -180,7 +210,22 @@ class NewRegistrationController extends GetxController {
       'phone': phoneController.text,
       'education': educationController.text,
       'demands': demandController.text,
+      'email': emailController.text,
+      'city': cityController.text,
+      'age': ageController.text,
+      'height': heightController.text,
+      'familyType': familyTypeController.text,
+      'fathersName': fathersNameController.text,
+      'mothersName': mothersNameController.text,
+      'jobType': jobTypeController.text,
+      'bio': bioController.text,
+      'interests': interestsController.text,
+      'hobbies': hobbiesController.text,
+      'religion': religionController.text,
+      'motherTongue': motherTongueController.text,
+      'maritalStatus': maritalStatusController.text,
       'bloodGroup': selectedBloodGroup.value,
+      'gender': selectedGender.value,
       'birthdate': formattedDate.value != kDefaultDateText ? formattedDate.value : '',
       'profileFor': selectedProfileFor.value,
       'photoBase64': selectedFileUnicode.value,

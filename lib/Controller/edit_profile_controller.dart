@@ -21,6 +21,20 @@ class EditProfileController extends GetxController {
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController educationController = TextEditingController();
   final TextEditingController demandController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
+  final TextEditingController heightController = TextEditingController();
+  final TextEditingController familyTypeController = TextEditingController();
+  final TextEditingController fathersNameController = TextEditingController();
+  final TextEditingController mothersNameController = TextEditingController();
+  final TextEditingController jobTypeController = TextEditingController();
+  final TextEditingController bioController = TextEditingController();
+  final TextEditingController interestsController = TextEditingController();
+  final TextEditingController hobbiesController = TextEditingController();
+  final TextEditingController religionController = TextEditingController();
+  final TextEditingController motherTongueController = TextEditingController();
+  final TextEditingController maritalStatusController = TextEditingController();
 
   final ImagePicker _picker = ImagePicker();
 
@@ -32,6 +46,7 @@ class EditProfileController extends GetxController {
   var selectedDate = Rxn<DateTime>();
   var formattedDate = 'Select Date'.obs;
   var selectedFileUnicode = ''.obs;
+  var selectedProfileFor = "".obs;
 
   void showPopUp(BuildContext context) {
     showPopover(

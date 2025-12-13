@@ -94,7 +94,7 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
         await Future.delayed(Duration(seconds: 1));
 
         authController.login(email, idToken, localId);
-        
+
         // For new registrations, go directly to profile setup
         if (_isRegistering) {
           // Reset the form state for new registration
@@ -106,7 +106,7 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
           setState(() {
             _errorMessage = "Checking profile status...";
           });
-          
+
           // Initialize FirestoreDataController if not already
           FirestoreDataController firestoreController;
           if (Get.isRegistered<FirestoreDataController>()) {
@@ -114,15 +114,17 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
           } else {
             firestoreController = Get.put(FirestoreDataController());
           }
-          
-          final profileCompleted = await firestoreController.checkProfileCompleted(localId, idToken);
-          
+
+          final profileCompleted =
+              await firestoreController.checkProfileCompleted(localId, idToken);
+
           if (profileCompleted) {
             // Profile is complete, go to dashboard
             Get.offAll(() => DashboardMob());
           } else {
             // Profile not complete, go to profile setup
-            final registrationController = Get.find<NewRegistrationController>();
+            final registrationController =
+                Get.find<NewRegistrationController>();
             registrationController.resetForm();
             Get.offAll(() => ProfileSetupPage());
           }
@@ -180,7 +182,8 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth >= _tabletBreakpoint;
-    final isTablet = screenWidth >= _mobileBreakpoint && screenWidth < _tabletBreakpoint;
+    final isTablet =
+        screenWidth >= _mobileBreakpoint && screenWidth < _tabletBreakpoint;
 
     return Scaffold(
       appBar: isDesktop
@@ -245,18 +248,19 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
                 Spacer(),
                 // Logo/Icon
                 Container(
-                  padding: EdgeInsets.all(25),
+                  padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.favorite,
-                    size: 80,
-                    color: Colors.white,
+                  child: Image.asset(
+                    "assets/images/vector_wedding.png", // <-- Change to your image path
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.contain,
                   ),
                 ),
-                SizedBox(height: 40),
+
+                SizedBox(height: 20),
                 Text(
                   'Bright Weddings',
                   style: GoogleFonts.pacifico(
@@ -340,7 +344,8 @@ class _LoginOriginalFirebaseState extends State<LoginOriginalFirebase> {
         children: [
           // Top Section with Logo and Title
           Container(
-            height: MediaQuery.of(context).size.height * (isTablet ? 0.35 : 0.4),
+            height:
+                MediaQuery.of(context).size.height * (isTablet ? 0.35 : 0.4),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

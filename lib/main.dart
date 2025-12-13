@@ -98,7 +98,7 @@ class MyApp extends StatelessWidget {
                   '/': (context) => LoginHome(),
                   '/login': (context) => LoginOriginalFirebase(),
                   '/home': (context) => DashboardMob(),
-                  '/profile-setup': (context) => ProfileSetupPage(),
+                  '/profile-setup': (context) => const ProfileSetupPage(),
                   '/discover': (context) => DiscoverPage(),
                   '/responsive-login': (context) => ResponsiveLogin(),
                   '/LoginMobile': (context) => LoginMobile(),

@@ -19,6 +19,10 @@ class ProfileDetails extends StatefulWidget {
 class _ProfileDetailsState extends State<ProfileDetails> {
   final ThemeController themeController = Get.find<ThemeController>();
 
+  // Responsive breakpoints
+  static const double _tabletBreakpoint = 600;
+  static const double _desktopBreakpoint = 1200;
+
   final Map<String, dynamic> userProfile = {
     "name": "Kisuke",
     "age": 28,
@@ -38,62 +42,255 @@ class _ProfileDetailsState extends State<ProfileDetails> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= _desktopBreakpoint;
+    final isTablet = screenWidth >= _tabletBreakpoint && screenWidth < _desktopBreakpoint;
     
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Custom App Bar with Settings and Edit buttons
-            _buildAppBar(isDark),
-
-            // Profile Header
-            SliverToBoxAdapter(
-              child: _buildProfileHeader(isDark),
-            ),
-
-            // Profile Stats
-            SliverToBoxAdapter(
-              child: _buildProfileStats(isDark),
-            ),
-
-            // Profile Completion
-            SliverToBoxAdapter(
-              child: _buildProfileCompletion(isDark),
-            ),
-
-            // About Section
-            SliverToBoxAdapter(
-              child: _buildAboutSection(isDark),
-            ),
-
-            // Interests Section
-            SliverToBoxAdapter(
-              child: _buildInterestsSection(isDark),
-            ),
-
-            // Settings Menu
-            SliverToBoxAdapter(
-              child: _buildSettingsMenu(isDark),
-            ),
-
-            // Logout Button
-            SliverToBoxAdapter(
-              child: _buildLogoutButton(),
-            ),
-
-            // Bottom Padding
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 20),
-            ),
-          ],
-        ),
+        child: isDesktop
+            ? _buildDesktopLayout(isDark)
+            : isTablet
+                ? _buildTabletLayout(isDark)
+                : _buildMobileLayout(isDark),
       ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
+      bottomNavigationBar: isDesktop ? null : const AppBottomNavBar(currentIndex: 3),
     );
   }
 
-  Widget _buildAppBar(bool isDark) {
+  // Mobile layout
+  Widget _buildMobileLayout(bool isDark) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar with Settings and Edit buttons
+        _buildAppBar(isDark),
+
+        // Profile Header
+        SliverToBoxAdapter(
+          child: _buildProfileHeader(isDark),
+        ),
+
+        // Profile Stats
+        SliverToBoxAdapter(
+          child: _buildProfileStats(isDark),
+        ),
+
+        // Profile Completion
+        SliverToBoxAdapter(
+          child: _buildProfileCompletion(isDark),
+        ),
+
+        // About Section
+        SliverToBoxAdapter(
+          child: _buildAboutSection(isDark),
+        ),
+
+        // Interests Section
+        SliverToBoxAdapter(
+          child: _buildInterestsSection(isDark),
+        ),
+
+        // Settings Menu
+        SliverToBoxAdapter(
+          child: _buildSettingsMenu(isDark),
+        ),
+
+        // Logout Button
+        SliverToBoxAdapter(
+          child: _buildLogoutButton(),
+        ),
+
+        // Bottom Padding
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 20),
+        ),
+      ],
+    );
+  }
+
+  // Tablet layout
+  Widget _buildTabletLayout(bool isDark) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar with Settings and Edit buttons
+        _buildAppBar(isDark, isTablet: true),
+
+        // Profile Header
+        SliverToBoxAdapter(
+          child: _buildProfileHeader(isDark, isTablet: true),
+        ),
+
+        // Profile Stats
+        SliverToBoxAdapter(
+          child: _buildProfileStats(isDark, isTablet: true),
+        ),
+
+        // Profile Completion
+        SliverToBoxAdapter(
+          child: _buildProfileCompletion(isDark, isTablet: true),
+        ),
+
+        // About Section
+        SliverToBoxAdapter(
+          child: _buildAboutSection(isDark, isTablet: true),
+        ),
+
+        // Interests Section
+        SliverToBoxAdapter(
+          child: _buildInterestsSection(isDark, isTablet: true),
+        ),
+
+        // Settings Menu
+        SliverToBoxAdapter(
+          child: _buildSettingsMenu(isDark, isTablet: true),
+        ),
+
+        // Logout Button
+        SliverToBoxAdapter(
+          child: _buildLogoutButton(isTablet: true),
+        ),
+
+        // Bottom Padding
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 24),
+        ),
+      ],
+    );
+  }
+
+  // Desktop layout
+  Widget _buildDesktopLayout(bool isDark) {
+    return Row(
+      children: [
+        // Left sidebar with quick actions
+        Container(
+          width: 280,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Quick Actions",
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              SizedBox(height: 20),
+              _buildSidebarAction(
+                  Icons.home, "Dashboard", Colors.orange,
+                  () => Get.to(() => DashboardMob()), isDark),
+              _buildSidebarAction(
+                  Icons.explore, "Discover", const Color(0xFFE91E63),
+                  () => Get.to(() => DiscoverPage()), isDark),
+              _buildSidebarAction(Icons.favorite, "Matches", const Color(0xFF4CAF50),
+                  () => Get.to(() => const MatchesPage()), isDark),
+              _buildSidebarAction(Icons.chat_bubble, "Messages", Colors.blue,
+                  () => Get.to(() => const Chat()), isDark),
+              _buildSidebarAction(Icons.person, "Profile", Colors.purple,
+                  () {}, isDark),
+            ],
+          ),
+        ),
+        // Main content area
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              // Custom App Bar with Settings and Edit buttons
+              _buildAppBar(isDark, isDesktop: true),
+
+              // Profile Header
+              SliverToBoxAdapter(
+                child: _buildProfileHeader(isDark, isDesktop: true),
+              ),
+
+              // Profile Stats
+              SliverToBoxAdapter(
+                child: _buildProfileStats(isDark, isDesktop: true),
+              ),
+
+              // Profile Completion
+              SliverToBoxAdapter(
+                child: _buildProfileCompletion(isDark, isDesktop: true),
+              ),
+
+              // About Section
+              SliverToBoxAdapter(
+                child: _buildAboutSection(isDark, isDesktop: true),
+              ),
+
+              // Interests Section
+              SliverToBoxAdapter(
+                child: _buildInterestsSection(isDark, isDesktop: true),
+              ),
+
+              // Settings Menu
+              SliverToBoxAdapter(
+                child: _buildSettingsMenu(isDark, isDesktop: true),
+              ),
+
+              // Logout Button
+              SliverToBoxAdapter(
+                child: _buildLogoutButton(isDesktop: true),
+              ),
+
+              // Bottom Padding
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 32),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSidebarAction(IconData icon, String label, Color color,
+      VoidCallback onTap, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 24),
+              SizedBox(width: 16),
+              Text(
+                label,
+                style: GoogleFonts.lato(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final fontSize = isDesktop ? 28.0 : isTablet ? 26.0 : 24.0;
+    
     return SliverAppBar(
       floating: true,
       backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -115,7 +312,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
           Text(
             "Profile",
             style: GoogleFonts.poppins(
-              fontSize: 24,
+              fontSize: fontSize,
               fontWeight: FontWeight.bold,
               color: isDark ? Colors.white : Colors.black87,
             ),
@@ -152,10 +349,14 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildProfileHeader(bool isDark) {
+  Widget _buildProfileHeader(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+    final imageSize = isDesktop ? 60.0 : isTablet ? 55.0 : 50.0;
+    final nameFontSize = isDesktop ? 28.0 : isTablet ? 26.0 : 24.0;
+    
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(24),
+      margin: EdgeInsets.all(horizontalMargin),
+      padding: EdgeInsets.all(isDesktop ? 32.0 : 24.0),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -182,8 +383,8 @@ class _ProfileDetailsState extends State<ProfileDetails> {
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 3),
                 ),
-                child: const CircleAvatar(
-                  radius: 55,
+                child: CircleAvatar(
+                  radius: imageSize,
                   backgroundImage: AssetImage('assets/images/loginCouple.png'),
                 ),
               ),
@@ -217,7 +418,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
           Text(
             "${userProfile['name']}, ${userProfile['age']}",
             style: GoogleFonts.poppins(
-              fontSize: 24,
+              fontSize: nameFontSize,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
@@ -255,9 +456,11 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildProfileStats(bool isDark) {
+  Widget _buildProfileStats(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -322,7 +525,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildProfileCompletion(bool isDark) {
+  Widget _buildProfileCompletion(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
     final completion = userProfile['profileCompletion'];
     return Container(
       margin: const EdgeInsets.all(16),
@@ -403,7 +606,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildAboutSection(bool isDark) {
+  Widget _buildAboutSection(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
@@ -496,7 +699,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildInterestsSection(bool isDark) {
+  Widget _buildInterestsSection(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
@@ -563,7 +766,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildSettingsMenu(bool isDark) {
+  Widget _buildSettingsMenu(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -781,7 +984,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     );
   }
 
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton({bool isDesktop = false, bool isTablet = false}) {
     return Container(
       margin: const EdgeInsets.all(16),
       child: ElevatedButton.icon(

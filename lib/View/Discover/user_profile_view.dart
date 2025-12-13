@@ -7,54 +7,327 @@ class UserProfileView extends StatelessWidget {
 
   const UserProfileView({super.key, required this.profile});
 
+  // Responsive breakpoints
+  static const double _tabletBreakpoint = 600;
+  static const double _desktopBreakpoint = 1200;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= _desktopBreakpoint;
+    final isTablet = screenWidth >= _tabletBreakpoint && screenWidth < _desktopBreakpoint;
 
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Custom App Bar with back button
-            _buildAppBar(isDark, context),
-
-            // Profile Header with Image
-            SliverToBoxAdapter(
-              child: _buildProfileHeader(isDark),
-            ),
-
-            // About Section
-            SliverToBoxAdapter(
-              child: _buildAboutSection(isDark),
-            ),
-
-            // Interests Section
-            SliverToBoxAdapter(
-              child: _buildInterestsSection(isDark),
-            ),
-
-            // Additional Details Section
-            SliverToBoxAdapter(
-              child: _buildDetailsSection(isDark),
-            ),
-
-            // Action Buttons
-            SliverToBoxAdapter(
-              child: _buildActionButtons(isDark, context),
-            ),
-
-            // Bottom Padding
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 30),
-            ),
-          ],
-        ),
+        child: isDesktop
+            ? _buildDesktopLayout(isDark, context)
+            : isTablet
+                ? _buildTabletLayout(isDark, context)
+                : _buildMobileLayout(isDark, context),
       ),
     );
   }
 
-  Widget _buildAppBar(bool isDark, BuildContext context) {
+  // Mobile layout (original layout)
+  Widget _buildMobileLayout(bool isDark, BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar with back button
+        _buildAppBar(isDark, context),
+
+        // Profile Header with Image
+        SliverToBoxAdapter(
+          child: _buildProfileHeader(isDark),
+        ),
+
+        // About Section
+        SliverToBoxAdapter(
+          child: _buildAboutSection(isDark),
+        ),
+
+        // Interests Section
+        SliverToBoxAdapter(
+          child: _buildInterestsSection(isDark),
+        ),
+
+        // Additional Details Section
+        SliverToBoxAdapter(
+          child: _buildDetailsSection(isDark),
+        ),
+
+        // Action Buttons
+        SliverToBoxAdapter(
+          child: _buildActionButtons(isDark, context),
+        ),
+
+        // Bottom Padding
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 30),
+        ),
+      ],
+    );
+  }
+
+  // Tablet layout (similar to mobile but with adjusted margins)
+  Widget _buildTabletLayout(bool isDark, BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar with back button
+        _buildAppBar(isDark, context, isTablet: true),
+
+        // Profile Header with Image
+        SliverToBoxAdapter(
+          child: _buildProfileHeader(isDark, isTablet: true),
+        ),
+
+        // About Section
+        SliverToBoxAdapter(
+          child: _buildAboutSection(isDark, isTablet: true),
+        ),
+
+        // Interests Section
+        SliverToBoxAdapter(
+          child: _buildInterestsSection(isDark, isTablet: true),
+        ),
+
+        // Additional Details Section
+        SliverToBoxAdapter(
+          child: _buildDetailsSection(isDark, isTablet: true),
+        ),
+
+        // Action Buttons
+        SliverToBoxAdapter(
+          child: _buildActionButtons(isDark, context, isTablet: true),
+        ),
+
+        // Bottom Padding
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 40),
+        ),
+      ],
+    );
+  }
+
+  // Desktop layout (content displayed on the right side)
+  Widget _buildDesktopLayout(bool isDark, BuildContext context) {
+    return Row(
+      children: [
+        // Left side - Profile Image
+        Expanded(
+          flex: 2,
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                // Full-height profile image
+                _buildDesktopProfileImage(isDark),
+                // Back button overlay
+                Positioned(
+                  top: 20,
+                  left: 20,
+                  child: IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                // Compatibility Badge
+                Positioned(
+                  top: 20,
+                  right: 20,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4CAF50),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.favorite, color: Colors.white, size: 18),
+                        const SizedBox(width: 6),
+                        Text(
+                          "${profile['compatibility']}% Match",
+                          style: GoogleFonts.lato(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // Profile Info Overlay at bottom
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(32),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withOpacity(0.8),
+                        ],
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${profile['name'] ?? 'Unknown'}, ${profile['age'] ?? ''}",
+                          style: GoogleFonts.poppins(
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Icon(Icons.location_on, color: Colors.white70, size: 18),
+                            const SizedBox(width: 6),
+                            Text(
+                              profile['location'] ?? '',
+                              style: GoogleFonts.lato(color: Colors.white70, fontSize: 16),
+                            ),
+                            const SizedBox(width: 20),
+                            const Icon(Icons.work_outline, color: Colors.white70, size: 18),
+                            const SizedBox(width: 6),
+                            Text(
+                              profile['occupation'] ?? '',
+                              style: GoogleFonts.lato(color: Colors.white70, fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Right side - Profile Details and Actions
+        Expanded(
+          flex: 3,
+          child: CustomScrollView(
+            slivers: [
+              // Header with options menu
+              SliverAppBar(
+                floating: true,
+                backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                elevation: 0,
+                automaticallyImplyLeading: false,
+                title: Text(
+                  "Profile Details",
+                  style: GoogleFonts.poppins(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                actions: [
+                  IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.grey[800] : Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.more_vert, color: isDark ? Colors.white70 : Colors.black54, size: 20),
+                    ),
+                    onPressed: () {
+                      _showOptionsMenu(context, isDark);
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                ],
+              ),
+
+              // About Section
+              SliverToBoxAdapter(
+                child: _buildAboutSection(isDark, isDesktop: true),
+              ),
+
+              // Interests Section
+              SliverToBoxAdapter(
+                child: _buildInterestsSection(isDark, isDesktop: true),
+              ),
+
+              // Additional Details Section
+              SliverToBoxAdapter(
+                child: _buildDetailsSection(isDark, isDesktop: true),
+              ),
+
+              // Action Buttons
+              SliverToBoxAdapter(
+                child: _buildActionButtons(isDark, context, isDesktop: true),
+              ),
+
+              // Bottom Padding
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 40),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopProfileImage(bool isDark) {
+    final imagePath = profile["image"]?.toString() ?? '';
+    if (imagePath.isEmpty) {
+      return Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: isDark ? Colors.grey[800] : Colors.grey[300],
+        child: const Center(
+          child: Icon(Icons.person, size: 150, color: Colors.grey),
+        ),
+      );
+    }
+    return Image.asset(
+      imagePath,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: double.infinity,
+          height: double.infinity,
+          color: isDark ? Colors.grey[800] : Colors.grey[300],
+          child: const Center(
+            child: Icon(Icons.person, size: 150, color: Colors.grey),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAppBar(bool isDark, BuildContext context, {bool isTablet = false}) {
+    final fontSize = isTablet ? 26.0 : 22.0;
+    
     return SliverAppBar(
       floating: true,
       backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -73,7 +346,7 @@ class UserProfileView extends StatelessWidget {
       title: Text(
         "Profile",
         style: GoogleFonts.poppins(
-          fontSize: 22,
+          fontSize: fontSize,
           fontWeight: FontWeight.bold,
           color: isDark ? Colors.white : Colors.black87,
         ),
@@ -181,9 +454,12 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileHeader(bool isDark) {
+  Widget _buildProfileHeader(bool isDark, {bool isTablet = false, bool isDesktop = false}) {
+    final horizontalMargin = isTablet ? 24.0 : 16.0;
+    final imageHeight = isTablet ? 400.0 : 350.0;
+    
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(horizontalMargin),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
@@ -199,10 +475,10 @@ class UserProfileView extends StatelessWidget {
         child: Stack(
           children: [
             // Profile Image
-            _buildProfileImage(isDark),
+            _buildProfileImage(isDark, imageHeight: imageHeight),
             // Gradient Overlay
             Container(
-              height: 350,
+              height: imageHeight,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -255,7 +531,7 @@ class UserProfileView extends StatelessWidget {
                     Text(
                       "${profile['name'] ?? 'Unknown'}, ${profile['age'] ?? ''}",
                       style: GoogleFonts.poppins(
-                        fontSize: 28,
+                        fontSize: isTablet ? 32.0 : 28.0,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -288,11 +564,11 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileImage(bool isDark) {
+  Widget _buildProfileImage(bool isDark, {double imageHeight = 350.0}) {
     final imagePath = profile["image"]?.toString() ?? '';
     if (imagePath.isEmpty) {
       return Container(
-        height: 350,
+        height: imageHeight,
         width: double.infinity,
         color: isDark ? Colors.grey[800] : Colors.grey[300],
         child: const Icon(Icons.person, size: 100, color: Colors.grey),
@@ -300,12 +576,12 @@ class UserProfileView extends StatelessWidget {
     }
     return Image.asset(
       imagePath,
-      height: 350,
+      height: imageHeight,
       width: double.infinity,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         return Container(
-          height: 350,
+          height: imageHeight,
           color: isDark ? Colors.grey[800] : Colors.grey[300],
           child: const Icon(Icons.person, size: 100, color: Colors.grey),
         );
@@ -313,9 +589,11 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildAboutSection(bool isDark) {
+  Widget _buildAboutSection(bool isDark, {bool isTablet = false, bool isDesktop = false}) {
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -366,11 +644,12 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildInterestsSection(bool isDark) {
+  Widget _buildInterestsSection(bool isDark, {bool isTablet = false, bool isDesktop = false}) {
     final interests = profile['interests'] as List<dynamic>? ?? [];
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
     
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(horizontalMargin),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -440,9 +719,11 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailsSection(bool isDark) {
+  Widget _buildDetailsSection(bool isDark, {bool isTablet = false, bool isDesktop = false}) {
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -528,10 +809,12 @@ class UserProfileView extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons(bool isDark, BuildContext context) {
+  Widget _buildActionButtons(bool isDark, BuildContext context, {bool isTablet = false, bool isDesktop = false}) {
     final profileName = profile['name']?.toString() ?? 'this profile';
+    final horizontalMargin = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(horizontalMargin),
       child: Row(
         children: [
           Expanded(

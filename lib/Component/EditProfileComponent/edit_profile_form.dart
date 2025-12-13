@@ -108,6 +108,21 @@ class EditProfileForm extends StatelessWidget {
             placeholder: 'Enter your address',
           ),
           SizedBox(
+            height: 1.5.h,
+          ),
+          Text(
+            'Profile For:',
+            style: GoogleFonts.poppins(
+                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+          ),
+          SizedBox(
+            height: 1.0.h,
+          ),
+          CustomTextFieldWidget(
+            label: 'Profile For',
+            placeholder: 'e.g., Self, Brother, Sister',
+          ),
+          SizedBox(
             height: 3.0.h,
           ),
           Divider(
@@ -258,6 +273,108 @@ class EditProfileForm extends StatelessWidget {
                           CustomTextFieldWidget(
                             label: 'Age',
                             placeholder: 'Enter your Age',
+                          ),
+                        ],
+                      ))
+                ],
+              ),
+              Row(
+                children: [
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 1.5.h,
+                          ),
+                          Text(
+                            'Subcaste:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Subcaste',
+                            placeholder: 'Enter your subcaste',
+                          ),
+                        ],
+                      )),
+                  SizedBox(
+                    width: 3.0.w,
+                  ),
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 1.5.h,
+                          ),
+                          Text(
+                            'Ras:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Ras',
+                            placeholder: 'Enter Ras',
+                          ),
+                        ],
+                      ))
+                ],
+              ),
+              Row(
+                children: [
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 1.5.h,
+                          ),
+                          Text(
+                            'Gan:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Gan',
+                            placeholder: 'Enter Gan',
+                          ),
+                        ],
+                      )),
+                  SizedBox(
+                    width: 3.0.w,
+                  ),
+                  Flexible(
+                      flex: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 1.5.h,
+                          ),
+                          Text(
+                            'Devak:',
+                            style: GoogleFonts.poppins(
+                                fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                          ),
+                          SizedBox(
+                            height: 1.0.h,
+                          ),
+                          CustomTextFieldWidget(
+                            label: 'Devak',
+                            placeholder: 'Enter Devak',
                           ),
                         ],
                       ))
@@ -509,6 +626,34 @@ class EditProfileForm extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Hobbies',
                       hintText: 'Enter your hobbies (e.g., Photography, Cooking...)',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 15.0),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 2.0.h,
+              ),
+              // Partner Preferences Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Partner Preferences:',
+                    style: GoogleFonts.poppins(
+                        fontSize: 1.1.t, fontWeight: FontWeight.normal),
+                  ),
+                  SizedBox(
+                    height: 1.0.h,
+                  ),
+                  TextFormField(
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      labelText: 'Partner Preferences',
+                      hintText: 'Enter your partner preferences...',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),

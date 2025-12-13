@@ -28,6 +28,10 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
 
+  // Responsive breakpoints
+  static const double _tabletBreakpoint = 600;
+  static const double _desktopBreakpoint = 1200;
+
   final List<Map<String, dynamic>> conversations = [
     {
       "name": "Nandana",
@@ -116,41 +120,189 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= _desktopBreakpoint;
+    final isTablet = screenWidth >= _tabletBreakpoint && screenWidth < _desktopBreakpoint;
     
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Custom App Bar
-            _buildAppBar(isDark),
-            
-            // Search Bar
-            _buildSearchBar(isDark),
-            
-            // Tab Bar
-            _buildTabBar(isDark),
-            
-            // Content
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildConversationsList(isDark),
-                  _buildGroupsList(isDark),
-                ],
-              ),
-            ),
-          ],
-        ),
+        child: isDesktop
+            ? _buildDesktopLayout(isDark)
+            : isTablet
+                ? _buildTabletLayout(isDark)
+                : _buildMobileLayout(isDark),
       ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
+      bottomNavigationBar: isDesktop ? null : const AppBottomNavBar(currentIndex: 2),
     );
   }
 
-  Widget _buildAppBar(bool isDark) {
+  // Mobile layout
+  Widget _buildMobileLayout(bool isDark) {
+    return Column(
+      children: [
+        // Custom App Bar
+        _buildAppBar(isDark),
+        
+        // Search Bar
+        _buildSearchBar(isDark),
+        
+        // Tab Bar
+        _buildTabBar(isDark),
+        
+        // Content
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildConversationsList(isDark),
+              _buildGroupsList(isDark),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Tablet layout
+  Widget _buildTabletLayout(bool isDark) {
+    return Column(
+      children: [
+        // Custom App Bar
+        _buildAppBar(isDark, isTablet: true),
+        
+        // Search Bar
+        _buildSearchBar(isDark, isTablet: true),
+        
+        // Tab Bar
+        _buildTabBar(isDark, isTablet: true),
+        
+        // Content
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildConversationsList(isDark, isTablet: true),
+              _buildGroupsList(isDark, isTablet: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Desktop layout
+  Widget _buildDesktopLayout(bool isDark) {
+    return Row(
+      children: [
+        // Left sidebar with quick actions
+        Container(
+          width: 280,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Quick Actions",
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              SizedBox(height: 20),
+              _buildSidebarAction(
+                  Icons.home, "Dashboard", Colors.orange,
+                  () => Get.to(() => DashboardMob()), isDark),
+              _buildSidebarAction(
+                  Icons.explore, "Discover", const Color(0xFFE91E63),
+                  () => Get.to(() => DiscoverPage()), isDark),
+              _buildSidebarAction(Icons.favorite, "Matches", const Color(0xFF4CAF50),
+                  () => Get.to(() => const MatchesPage()), isDark),
+              _buildSidebarAction(Icons.chat_bubble, "Messages", Colors.blue,
+                  () {}, isDark),
+              _buildSidebarAction(Icons.person, "Profile", Colors.purple,
+                  () => Get.to(() => const ProfileDetails()), isDark),
+            ],
+          ),
+        ),
+        // Main content area
+        Expanded(
+          child: Column(
+            children: [
+              // Custom App Bar
+              _buildAppBar(isDark, isDesktop: true),
+              
+              // Search Bar
+              _buildSearchBar(isDark, isDesktop: true),
+              
+              // Tab Bar
+              _buildTabBar(isDark, isDesktop: true),
+              
+              // Content
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildConversationsList(isDark, isDesktop: true),
+                    _buildGroupsList(isDark, isDesktop: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSidebarAction(IconData icon, String label, Color color,
+      VoidCallback onTap, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 24),
+              SizedBox(width: 16),
+              Text(
+                label,
+                style: GoogleFonts.lato(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalPadding = isDesktop ? 24.0 : 16.0;
+    final fontSize = isDesktop ? 26.0 : 22.0;
+    
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(horizontalPadding),
       color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       child: Row(
         children: [
@@ -169,7 +321,7 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
               Text(
                 "Messages",
                 style: GoogleFonts.poppins(
-                  fontSize: 22,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.bold,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
@@ -200,9 +352,11 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
     );
   }
 
-  Widget _buildSearchBar(bool isDark) {
+  Widget _buildSearchBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(horizontalMargin),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
@@ -250,9 +404,11 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
     );
   }
 
-  Widget _buildTabBar(bool isDark) {
+  Widget _buildTabBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 24.0 : 16.0;
+    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[800] : Colors.grey[200],
         borderRadius: BorderRadius.circular(16),
@@ -295,17 +451,22 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
     );
   }
 
-  Widget _buildConversationsList(bool isDark) {
+  Widget _buildConversationsList(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalPadding = isDesktop ? 24.0 : 16.0;
+    
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(horizontalPadding),
       itemCount: conversations.length,
       itemBuilder: (context, index) {
-        return _buildConversationCard(conversations[index], isDark);
+        return _buildConversationCard(conversations[index], isDark, isDesktop: isDesktop, isTablet: isTablet);
       },
     );
   }
 
-  Widget _buildConversationCard(Map<String, dynamic> conversation, bool isDark) {
+  Widget _buildConversationCard(Map<String, dynamic> conversation, bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final imageSize = isDesktop ? 65.0 : isTablet ? 60.0 : 55.0;
+    final nameFontSize = isDesktop ? 17.0 : 15.0;
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -339,8 +500,8 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
                 Stack(
                   children: [
                     Container(
-                      width: 55,
-                      height: 55,
+                      width: imageSize,
+                      height: imageSize,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -387,7 +548,7 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
                             child: Text(
                               conversation["name"],
                               style: GoogleFonts.poppins(
-                                fontSize: 15,
+                                fontSize: nameFontSize,
                                 fontWeight: FontWeight.bold,
                                 color: isDark ? Colors.white : Colors.black87,
                               ),
@@ -485,17 +646,22 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
     );
   }
 
-  Widget _buildGroupsList(bool isDark) {
+  Widget _buildGroupsList(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalPadding = isDesktop ? 24.0 : 16.0;
+    
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(horizontalPadding),
       itemCount: communityGroups.length,
       itemBuilder: (context, index) {
-        return _buildGroupCard(communityGroups[index], isDark);
+        return _buildGroupCard(communityGroups[index], isDark, isDesktop: isDesktop, isTablet: isTablet);
       },
     );
   }
 
-  Widget _buildGroupCard(Map<String, dynamic> group, bool isDark) {
+  Widget _buildGroupCard(Map<String, dynamic> group, bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final imageSize = isDesktop ? 65.0 : isTablet ? 60.0 : 55.0;
+    final nameFontSize = isDesktop ? 17.0 : 15.0;
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -520,8 +686,8 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
               children: [
                 // Group Avatar
                 Container(
-                  width: 55,
-                  height: 55,
+                  width: imageSize,
+                  height: imageSize,
                   decoration: BoxDecoration(
                     color: const Color(0xFFE91E63),
                     borderRadius: BorderRadius.circular(14),
@@ -541,7 +707,7 @@ class _ChatPageState extends State<ChatPage> with SingleTickerProviderStateMixin
                             child: Text(
                               group["name"],
                               style: GoogleFonts.poppins(
-                                fontSize: 15,
+                                fontSize: nameFontSize,
                                 fontWeight: FontWeight.bold,
                                 color: isDark ? Colors.white : Colors.black87,
                               ),

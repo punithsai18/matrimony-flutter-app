@@ -164,6 +164,10 @@ class _DiscoverPageState extends State<DiscoverPage> with SingleTickerProviderSt
     "category": "",
   };
 
+  // Responsive breakpoints
+  static const double _tabletBreakpoint = 600;
+  static const double _desktopBreakpoint = 1200;
+
   @override
   Widget build(BuildContext context) {
     final currentProfiles = filteredProfiles;
@@ -171,408 +175,821 @@ class _DiscoverPageState extends State<DiscoverPage> with SingleTickerProviderSt
         ? currentProfiles[currentIndex % currentProfiles.length] 
         : (profiles.isNotEmpty ? profiles[0] : _emptyProfile);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= _desktopBreakpoint;
+    final isTablet = screenWidth >= _tabletBreakpoint && screenWidth < _desktopBreakpoint;
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Custom App Bar
-            SliverAppBar(
-              floating: true,
-              backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-              elevation: 0,
-              automaticallyImplyLeading: false,
-              title: Row(
+    return PopScope(
+      canPop: true,
+      child: Scaffold(
+        backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA),
+        body: SafeArea(
+          child: isDesktop
+              ? _buildDesktopLayout(isDark, currentProfiles, profile)
+              : isTablet
+                  ? _buildTabletLayout(isDark, currentProfiles, profile)
+                  : _buildMobileLayout(isDark, currentProfiles, profile),
+        ),
+        bottomNavigationBar: isDesktop ? null : const AppBottomNavBar(currentIndex: 4),
+      ),
+    );
+  }
+
+  // Mobile layout
+  Widget _buildMobileLayout(bool isDark, List<Map<String, dynamic>> currentProfiles, Map<String, dynamic> profile) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar
+        SliverAppBar(
+          floating: true,
+          backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE91E63),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.explore, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                "Discover",
+                style: GoogleFonts.poppins(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              icon: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[800] : Colors.grey[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.tune, color: isDark ? Colors.white70 : Colors.black54),
+              ),
+              onPressed: () => _showFilterBottomSheet(),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+
+        // Search Bar
+        SliverToBoxAdapter(
+          child: _buildSearchBar(isDark),
+        ),
+
+        // Category Filter Chips
+        SliverToBoxAdapter(
+          child: Container(
+            height: 50,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                _buildFilterChip("All", selectedFilter == "All", isDark),
+                _buildFilterChip("Technology", selectedFilter == "Technology", isDark),
+                _buildFilterChip("Creative", selectedFilter == "Creative", isDark),
+                _buildFilterChip("Nearby", selectedFilter == "Nearby", isDark),
+                _buildFilterChip("New", selectedFilter == "New", isDark),
+              ],
+            ),
+          ),
+        ),
+
+        // Main Profile Card (only show when profiles exist)
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _buildProfileCard(profile, isDark),
+          ),
+
+        // Action Buttons (Only Like and Dislike buttons)
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE91E63),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.explore, color: Colors.white, size: 24),
+                  _buildActionButton(
+                    icon: Icons.close,
+                    color: Colors.grey,
+                    size: 65,
+                    onTap: () => _nextProfile(liked: false),
+                    isDark: isDark,
                   ),
-                  const SizedBox(width: 12),
+                  _buildActionButton(
+                    icon: Icons.favorite,
+                    color: const Color(0xFFE91E63),
+                    size: 70,
+                    onTap: () => _nextProfile(liked: true),
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+        // Profile Counter (only show when profiles exist)
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(currentProfiles.length, (index) {
+                    final actualIndex = currentIndex % currentProfiles.length;
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: index == actualIndex ? 20 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: index == actualIndex ? const Color(0xFFE91E63) : (isDark ? Colors.grey[700] : Colors.grey[300]),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+
+        // No profiles found message
+        if (currentProfiles.isEmpty)
+          SliverToBoxAdapter(
+            child: Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(40),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.search_off,
+                    size: 80,
+                    color: isDark ? Colors.grey[600] : Colors.grey[400],
+                  ),
+                  const SizedBox(height: 16),
                   Text(
-                    "Discover",
+                    "No profiles found",
                     style: GoogleFonts.poppins(
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Try adjusting your search or filters",
+                    style: GoogleFonts.lato(
+                      fontSize: 14,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
                 ],
               ),
-              actions: [
-                IconButton(
-                  icon: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.grey[800] : Colors.grey[100],
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(Icons.tune, color: isDark ? Colors.white70 : Colors.black54),
-                  ),
-                  onPressed: () => _showFilterBottomSheet(),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // Tablet layout
+  Widget _buildTabletLayout(bool isDark, List<Map<String, dynamic>> currentProfiles, Map<String, dynamic> profile) {
+    return CustomScrollView(
+      slivers: [
+        // Custom App Bar
+        SliverAppBar(
+          floating: true,
+          backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE91E63),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(width: 8),
+                child: const Icon(Icons.explore, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                "Discover",
+                style: GoogleFonts.poppins(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              icon: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[800] : Colors.grey[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.tune, color: isDark ? Colors.white70 : Colors.black54),
+              ),
+              onPressed: () => _showFilterBottomSheet(),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+
+        // Search Bar
+        SliverToBoxAdapter(
+          child: _buildSearchBar(isDark, isTablet: true),
+        ),
+
+        // Category Filter Chips
+        SliverToBoxAdapter(
+          child: Container(
+            height: 50,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              children: [
+                _buildFilterChip("All", selectedFilter == "All", isDark),
+                _buildFilterChip("Technology", selectedFilter == "Technology", isDark),
+                _buildFilterChip("Creative", selectedFilter == "Creative", isDark),
+                _buildFilterChip("Nearby", selectedFilter == "Nearby", isDark),
+                _buildFilterChip("New", selectedFilter == "New", isDark),
               ],
             ),
+          ),
+        ),
 
-            // Search Bar
-            SliverToBoxAdapter(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: TextField(
-                  controller: searchController,
-                  onChanged: (value) {
-                    setState(() {
-                      searchQuery = value;
-                      currentIndex = 0;
-                    });
-                  },
-                  style: GoogleFonts.lato(
-                    color: isDark ? Colors.white : Colors.black87,
+        // Main Profile Card (only show when profiles exist)
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _buildProfileCard(profile, isDark, isTablet: true),
+          ),
+
+        // Action Buttons
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildActionButton(
+                    icon: Icons.close,
+                    color: Colors.grey,
+                    size: 75,
+                    onTap: () => _nextProfile(liked: false),
+                    isDark: isDark,
                   ),
-                  decoration: InputDecoration(
-                    hintText: "Search by name, location, occupation...",
-                    hintStyle: GoogleFonts.lato(
-                      color: isDark ? Colors.grey[500] : Colors.grey[400],
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: isDark ? Colors.grey[400] : Colors.grey[500],
-                    ),
-                    suffixIcon: searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(
-                              Icons.clear,
-                              color: isDark ? Colors.grey[400] : Colors.grey[500],
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                searchController.clear();
-                                searchQuery = "";
-                                currentIndex = 0;
-                              });
-                            },
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  _buildActionButton(
+                    icon: Icons.favorite,
+                    color: const Color(0xFFE91E63),
+                    size: 80,
+                    onTap: () => _nextProfile(liked: true),
+                    isDark: isDark,
                   ),
+                ],
+              ),
+            ),
+          ),
+
+        // Profile Counter
+        if (currentProfiles.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(currentProfiles.length, (index) {
+                    final actualIndex = currentIndex % currentProfiles.length;
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: index == actualIndex ? 24 : 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: index == actualIndex ? const Color(0xFFE91E63) : (isDark ? Colors.grey[700] : Colors.grey[300]),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ),
+          ),
 
-            // Category Filter Chips
-            SliverToBoxAdapter(
-              child: Container(
-                height: 50,
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [
-                    _buildFilterChip("All", selectedFilter == "All", isDark),
-                    _buildFilterChip("Technology", selectedFilter == "Technology", isDark),
-                    _buildFilterChip("Creative", selectedFilter == "Creative", isDark),
-                    _buildFilterChip("Nearby", selectedFilter == "Nearby", isDark),
-                    _buildFilterChip("New", selectedFilter == "New", isDark),
-                  ],
-                ),
+        // No profiles found message
+        if (currentProfiles.isEmpty)
+          SliverToBoxAdapter(
+            child: Container(
+              margin: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(60),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.search_off,
+                    size: 100,
+                    color: isDark ? Colors.grey[600] : Colors.grey[400],
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "No profiles found",
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "Try adjusting your search or filters",
+                    style: GoogleFonts.lato(
+                      fontSize: 16,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
+      ],
+    );
+  }
 
-            // Main Profile Card (only show when profiles exist)
-            if (currentProfiles.isNotEmpty)
+  // Desktop layout
+  Widget _buildDesktopLayout(bool isDark, List<Map<String, dynamic>> currentProfiles, Map<String, dynamic> profile) {
+    return Row(
+      children: [
+        // Left sidebar with quick actions
+        Container(
+          width: 280,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Quick Actions",
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              SizedBox(height: 20),
+              _buildSidebarAction(
+                  Icons.home, "Dashboard", Colors.orange,
+                  () => Get.to(() => DashboardMob()), isDark),
+              _buildSidebarAction(
+                  Icons.explore, "Discover", const Color(0xFFE91E63),
+                  () {}, isDark),
+              _buildSidebarAction(Icons.favorite, "Matches", const Color(0xFF4CAF50),
+                  () => Get.to(() => const MatchesPage()), isDark),
+              _buildSidebarAction(Icons.chat_bubble, "Messages", Colors.blue,
+                  () => Get.to(() => const Chat()), isDark),
+              _buildSidebarAction(Icons.person, "Profile", Colors.purple,
+                  () => Get.to(() => const ProfileDetails()), isDark),
+            ],
+          ),
+        ),
+        // Main content area
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              // Header
               SliverToBoxAdapter(
-                child: GestureDetector(
-                  onTap: () => _openUserProfile(profile),
-                  onHorizontalDragEnd: (details) {
-                    if (details.primaryVelocity != null) {
-                      if (details.primaryVelocity! < 0) {
-                        // Swiped left - dislike
-                        _nextProfile(liked: false);
-                      } else if (details.primaryVelocity! > 0) {
-                        // Swiped right - like
-                        _nextProfile(liked: true);
-                      }
-                    }
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.1),
-                        blurRadius: 15,
-                        offset: const Offset(0, 8),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE91E63),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(Icons.explore, color: Colors.white, size: 28),
+                          ),
+                          const SizedBox(width: 16),
+                          Text(
+                            "Discover",
+                            style: GoogleFonts.poppins(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.grey[800] : Colors.grey[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: InkWell(
+                          onTap: () => _showFilterBottomSheet(),
+                          child: Icon(Icons.tune, color: isDark ? Colors.white70 : Colors.black54),
+                        ),
                       ),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Stack(
+                ),
+              ),
+
+              // Search Bar
+              SliverToBoxAdapter(
+                child: _buildSearchBar(isDark, isDesktop: true),
+              ),
+
+              // Category Filter Chips
+              SliverToBoxAdapter(
+                child: Container(
+                  height: 56,
+                  margin: const EdgeInsets.symmetric(vertical: 16),
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    children: [
+                      _buildFilterChip("All", selectedFilter == "All", isDark),
+                      _buildFilterChip("Technology", selectedFilter == "Technology", isDark),
+                      _buildFilterChip("Creative", selectedFilter == "Creative", isDark),
+                      _buildFilterChip("Nearby", selectedFilter == "Nearby", isDark),
+                      _buildFilterChip("New", selectedFilter == "New", isDark),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Main Profile Card
+              if (currentProfiles.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _buildProfileCard(profile, isDark, isDesktop: true),
+                ),
+
+              // Action Buttons
+              if (currentProfiles.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 120, vertical: 32),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        // Profile Image
-                        Image.asset(
-                          profile["image"],
-                          height: 420,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              height: 420,
-                              color: isDark ? Colors.grey[800] : Colors.grey[300],
-                              child: const Icon(Icons.person, size: 100, color: Colors.grey),
-                            );
-                          },
+                        _buildActionButton(
+                          icon: Icons.close,
+                          color: Colors.grey,
+                          size: 85,
+                          onTap: () => _nextProfile(liked: false),
+                          isDark: isDark,
                         ),
-                        // Gradient Overlay
-                        Container(
-                          height: 420,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.transparent,
-                                Colors.black.withOpacity(0.8),
-                              ],
-                              stops: const [0.0, 0.5, 1.0],
-                            ),
-                          ),
+                        _buildActionButton(
+                          icon: Icons.favorite,
+                          color: const Color(0xFFE91E63),
+                          size: 90,
+                          onTap: () => _nextProfile(liked: true),
+                          isDark: isDark,
                         ),
-                        // Compatibility Badge
-                        Positioned(
-                          top: 16,
-                          right: 16,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Profile Counter
+              if (currentProfiles.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 32),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(currentProfiles.length, (index) {
+                          final actualIndex = currentIndex % currentProfiles.length;
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 5),
+                            width: index == actualIndex ? 28 : 12,
+                            height: 12,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF4CAF50),
-                              borderRadius: BorderRadius.circular(16),
+                              color: index == actualIndex ? const Color(0xFFE91E63) : (isDark ? Colors.grey[700] : Colors.grey[300]),
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.favorite, color: Colors.white, size: 14),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "${profile['compatibility']}%",
-                                  style: GoogleFonts.lato(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // No profiles found message
+              if (currentProfiles.isEmpty)
+                SliverToBoxAdapter(
+                  child: Container(
+                    margin: const EdgeInsets.all(40),
+                    padding: const EdgeInsets.all(80),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.search_off,
+                          size: 120,
+                          color: isDark ? Colors.grey[600] : Colors.grey[400],
+                        ),
+                        const SizedBox(height: 32),
+                        Text(
+                          "No profiles found",
+                          style: GoogleFonts.poppins(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black87,
                           ),
                         ),
-                        // Tap to view profile hint
-                        Positioned(
-                          top: 16,
-                          left: 16,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.touch_app, color: Colors.white, size: 14),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Tap to view",
-                                  style: GoogleFonts.lato(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Profile Info Overlay
-                        Positioned(
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "${profile['name']}, ${profile['age']}",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    const Icon(Icons.location_on, color: Colors.white70, size: 14),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      "${profile['location']} • ${profile['occupation']}",
-                                      style: GoogleFonts.lato(color: Colors.white70, fontSize: 13),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  profile['bio'],
-                                  style: GoogleFonts.lato(color: Colors.white, fontSize: 13, height: 1.3),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Try adjusting your search or filters",
+                          style: GoogleFonts.lato(
+                            fontSize: 18,
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ),
-            ),
-
-            // Action Buttons (Only Like and Dislike buttons)
-            if (currentProfiles.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildActionButton(
-                        icon: Icons.close,
-                        color: Colors.grey,
-                        size: 65,
-                        onTap: () => _nextProfile(liked: false),
-                        isDark: isDark,
-                      ),
-                      _buildActionButton(
-                        icon: Icons.favorite,
-                        color: const Color(0xFFE91E63),
-                        size: 70,
-                        onTap: () => _nextProfile(liked: true),
-                        isDark: isDark,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Profile Counter (only show when profiles exist)
-            if (currentProfiles.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(currentProfiles.length, (index) {
-                        final actualIndex = currentIndex % currentProfiles.length;
-                        return Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: index == actualIndex ? 20 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: index == actualIndex ? const Color(0xFFE91E63) : (isDark ? Colors.grey[700] : Colors.grey[300]),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                ),
-              ),
-
-            // No profiles found message
-            if (currentProfiles.isEmpty)
-              SliverToBoxAdapter(
-                child: Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(40),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.search_off,
-                        size: 80,
-                        color: isDark ? Colors.grey[600] : Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        "No profiles found",
-                        style: GoogleFonts.poppins(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        "Try adjusting your search or filters",
-                        style: GoogleFonts.lato(
-                          fontSize: 14,
-                          color: isDark ? Colors.grey[400] : Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: const AppBottomNavBar(currentIndex: 4),
+      ],
     );
   }
 
-  Widget _buildFilterChip(String label, bool isSelected, bool isDark) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedFilter = label;
-          currentIndex = 0;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE91E63) : (isDark ? const Color(0xFF1E1E1E) : Colors.white),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : (isDark ? Colors.grey[700]! : Colors.grey[300]!),
+  Widget _buildSidebarAction(IconData icon, String label, Color color,
+      VoidCallback onTap, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 24),
+              SizedBox(width: 16),
+              Text(
+                label,
+                style: GoogleFonts.lato(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
           ),
         ),
-        child: Text(
-          label,
-          style: GoogleFonts.lato(
-            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black54),
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+  }
+
+  Widget _buildSearchBar(bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalPadding = isDesktop ? 40.0 : isTablet ? 24.0 : 16.0;
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: searchController,
+        onChanged: (value) {
+          setState(() {
+            searchQuery = value;
+            currentIndex = 0;
+          });
+        },
+        style: GoogleFonts.lato(
+          color: isDark ? Colors.white : Colors.black87,
+        ),
+        decoration: InputDecoration(
+          hintText: "Search by name, location, occupation...",
+          hintStyle: GoogleFonts.lato(
+            color: isDark ? Colors.grey[500] : Colors.grey[400],
+          ),
+          prefixIcon: Icon(
+            Icons.search,
+            color: isDark ? Colors.grey[400] : Colors.grey[500],
+          ),
+          suffixIcon: searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: Icon(
+                    Icons.clear,
+                    color: isDark ? Colors.grey[400] : Colors.grey[500],
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      searchController.clear();
+                      searchQuery = "";
+                      currentIndex = 0;
+                    });
+                  },
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileCard(Map<String, dynamic> profile, bool isDark, {bool isDesktop = false, bool isTablet = false}) {
+    final horizontalMargin = isDesktop ? 120.0 : isTablet ? 60.0 : 16.0;
+    final cardHeight = isDesktop ? 500.0 : isTablet ? 460.0 : 420.0;
+
+    return GestureDetector(
+      onTap: () => _openUserProfile(profile),
+      onHorizontalDragEnd: (details) {
+        if (details.primaryVelocity != null) {
+          if (details.primaryVelocity! < 0) {
+            // Swiped left - dislike
+            _nextProfile(liked: false);
+          } else if (details.primaryVelocity! > 0) {
+            // Swiped right - like
+            _nextProfile(liked: true);
+          }
+        }
+      },
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: horizontalMargin, vertical: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.1),
+              blurRadius: 15,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              // Profile Image
+              Image.asset(
+                profile["image"],
+                height: cardHeight,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: cardHeight,
+                    color: isDark ? Colors.grey[800] : Colors.grey[300],
+                    child: const Icon(Icons.person, size: 100, color: Colors.grey),
+                  );
+                },
+              ),
+              // Gradient Overlay
+              Container(
+                height: cardHeight,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.8),
+                    ],
+                    stops: const [0.0, 0.5, 1.0],
+                  ),
+                ),
+              ),
+              // Compatibility Badge
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4CAF50),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.favorite, color: Colors.white, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${profile['compatibility']}%",
+                        style: GoogleFonts.lato(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Tap to view profile hint
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.touch_app, color: Colors.white, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        "Tap to view",
+                        style: GoogleFonts.lato(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Profile Info Overlay
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding: EdgeInsets.all(isDesktop ? 24 : 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${profile['name']}, ${profile['age']}",
+                        style: GoogleFonts.poppins(
+                          fontSize: isDesktop ? 28 : isTablet ? 26 : 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on, color: Colors.white70, size: 14),
+                          const SizedBox(width: 4),
+                          Text(
+                            "${profile['location']} • ${profile['occupation']}",
+                            style: GoogleFonts.lato(color: Colors.white70, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        profile['bio'],
+                        style: GoogleFonts.lato(color: Colors.white, fontSize: 13, height: 1.3),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -603,6 +1020,35 @@ class _DiscoverPageState extends State<DiscoverPage> with SingleTickerProviderSt
           ],
         ),
         child: Icon(icon, color: color, size: size * 0.45),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, bool isSelected, bool isDark) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedFilter = label;
+          currentIndex = 0;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFE91E63) : (isDark ? const Color(0xFF1E1E1E) : Colors.white),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? Colors.transparent : (isDark ? Colors.grey[700]! : Colors.grey[300]!),
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.lato(
+            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black54),
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
       ),
     );
   }
